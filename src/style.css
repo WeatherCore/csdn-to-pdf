@@ -580,6 +580,10 @@ button:focus-visible, input:focus-visible {
   padding: 16px 18px;
   overflow-x: auto;
   line-height: 1.55;
+  /* 制表宽度与 PRINT_CSS 对齐（同一共识：阅读页与 PDF 排版一致），
+     否则 properties 大全的双栏对齐在左右两侧会错位 */
+  tab-size: 4;
+  -moz-tab-size: 4;
 }
 #article-body pre code {
   background: none;
