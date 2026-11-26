@@ -7,6 +7,7 @@
 *Read CSDN articles clean, then keep them as PDF.* / Vite + TypeScript · Cloudflare Workers · 零存储
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![在线使用](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E4%BD%BF%E7%94%A8-csdn--to--pdf.cc.cd-2EA44F?style=flat-square&logo=cloudflare&logoColor=white)](https://csdn-to-pdf.cc.cd/)
 [![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://developers.cloudflare.com/workers/)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)](https://vite.dev/)
 [![No Framework](https://img.shields.io/badge/frontend-zero--framework-000000?style=flat-square)](./src/main.ts)
@@ -30,6 +31,8 @@ CSDN 的文章页塞满了评论区、侧栏、广告、AI 摘要和"关注博�
 4. 右侧确认 PDF 成品（Letter 纸、侧边栏书签大纲、页脚页码）后点**下载**——全程无打印对话框、不跳页、不清屏。
 
 > **约定边界**：VIP / 付费专栏文章直接拒绝，本工具不做（403）。免费正文读完即走，服务端**零存储**——不落库、不缓存、不留痕。
+
+> **在线使用**：不想本地跑？直接开 <https://csdn-to-pdf.cc.cd/>，粘贴链接即可。
 
 <details>
 <summary><b>💡 为什么不直接浏览器里抓 CSDN？</b>（点击展开）</summary>
@@ -107,7 +110,7 @@ csdn-to-pdf/
 ├── 📁 src/                # ─── 前端（Vite 构建）───
 │   ├── ⚛️ main.ts         # 双态状态机（home / workbench）+ 一步到位转换 + blob 页内预览 + 双引擎
 │   ├── 📐 code-block.ts   # 打印版代码块按逻辑行切块（长行折不断行结构，悬挂缩进）
-│   ├── 🎨 style.css       # 设计 token / 三状态样式 / 打印排版
+│   ├── 🎨 style.css       # 设计 token / 双态样式 / 打印排版
 │   └── 🏷️ vite-env.d.ts   # Vite 类型声明
 ├── 📁 worker/             # ─── 后端（Cloudflare Worker）───
 │   ├── ⭐ src/index.ts    # 全部业务逻辑：抓取 + 净化管线 + scheme 白名单 + 路由
