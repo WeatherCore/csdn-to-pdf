@@ -6,7 +6,10 @@
  * - print-color-adjust: exact 保证代码底色、表格条纹进 PDF
  * - 代码块/表格/图片防劈开，标题不孤悬页底
  * - 永远浅色（打印场景，不受系统深色模式影响）
+ * - 代码块按逻辑行切块，长行折不断行结构（splitCodeBlockLines，见 code-block.ts）
  */
+
+import { splitCodeBlockLines } from './code-block';
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({
@@ -52,15 +55,27 @@ body {
 }
 
 /* ---------- 代码块：浅底色，允许跨页切割（整块避断会把长块推下页、留大片空白） ---------- */
+/* 横向适配的三条规则（缺一条就会重现“代码块崩坏”，详见 code-block.ts 顶部说明）：
+   1. word-break: normal —— 禁止 break-all 在任意字符处腰斩标识符；
+      overflow-wrap: break-word 只在整词确实塞不进一行时才断，这是最后的兜底。
+   2. tab-size: 4 —— CSDN 的 properties 大全用 8 宽 TAB 把“键 TAB ＃注释”排成双栏，
+      8 宽会让注释列被推到 40+ 字符处、必然折行；收到 4 宽后多数条目能保持一行。
+   3. .cl 悬挂缩进 —— 折出来的续行缩进一格，与下一个逻辑行区分开，
+      否则注释碎片看着就像新起的一行配置。 */
 .article-print pre {
   margin: .6em 0; padding: 8px 12px; overflow-x: hidden;
   background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 4px;
   font-family: "JetBrains Mono", Consolas, "Courier New", monospace;
   font-size: .85em; line-height: 1.55;
-  white-space: pre-wrap; word-break: break-all;
+  white-space: pre-wrap; word-break: normal; overflow-wrap: break-word;
+  tab-size: 4; -moz-tab-size: 4;
   color: #1f2328;
 }
-.article-print pre code { background: none; padding: 0; font-size: 1em; color: inherit; }
+.article-print pre code { display: block; background: none; padding: 0; font-size: 1em; color: inherit; }
+/* 每个逻辑行一层 .cl：首行贴左，自动折出的续行缩进 2.2em */
+.article-print pre .cl { display: block; padding-left: 2.2em; text-indent: -2.2em; }
+/* 空行（源码里的空行 / 纯空注释行）靠 min-height 保住行高，否则会被压成 0 */
+.article-print pre .cl:empty { min-height: 1.55em; }
 
 /* ---------- 表格：原味细线风，允许跨页切割；整行仍不劈开（按行切，不切行中间） ---------- */
 .article-print table {
@@ -105,6 +120,8 @@ body {
 
 /** 导出/云端发送用的完整文档：与引擎 PDF 参数（Letter、2cm）严格一致 */
 export function buildPrintDocument(title: string, bodyHtml: string): string {
+  // 代码块按逻辑行切块：只有拿到行级元素，悬挂缩进才生效（见 code-block.ts）
+  const body = splitCodeBlockLines(bodyHtml);
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -113,7 +130,7 @@ export function buildPrintDocument(title: string, bodyHtml: string): string {
 <style>${PRINT_CSS}</style>
 </head>
 <body>
-<article class="article-print"><h1 class="doc-title">${esc(title)}</h1>${bodyHtml}</article>
+<article class="article-print"><h1 class="doc-title">${esc(title)}</h1>${body}</article>
 </body>
 </html>`;
 }
