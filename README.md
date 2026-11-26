@@ -46,6 +46,7 @@ CSDN 不提供跨域 CORS 头，浏览器直连会被同源策略拦截；图片
 - 📑 **内嵌目录剥除** — CSDN 编辑器藏进正文的 `.toc`/`#main-toc`/`#hr-toc` 目录块（原站靠自带 CSS 隐藏）在净化源头删除，PDF 不再冒出"原文章没有的目录"；标题 `id` 保留，PDF 书签大纲可导航（index.ts:76-98）
 - 🖨️ **无对话框 PDF 引擎 + 页内预览** — 双引擎路由：本地无头 Chromium（puppeteer-core 驱动本机 Edge/Chrome）→ 云端 Browser Rendering，产出带 **PDF 书签大纲（h1-h3）** + **页脚页码** 的成品文件，在右侧面板用浏览器原生查看器**页内预览**，确认后再下载（server/local-pdf.ts / src/print-doc.ts）
 - 🔁 **重转不清场** — 工作台命令栏常驻吸顶，转换期间左右旧内容原地保留、右侧盖「转换中」进度层，新内容到达才替换
+- 📐 **长代码块横向自适应** — 代码块按逻辑行切块（`src/code-block.ts`），折行时续行悬挂缩进、与下一个逻辑行一眼可分；`word-break: normal` + `overflow-wrap: break-word` 只断最后一档，标识符不再被腰斩；`tab-size: 4` 收住 CSDN 用 8 宽 TAB 撑出的双栏注释列
 - 🔗 **链接 scheme 白名单** — `a[href]` 只放行 http(s)/mailto/页内锚点，`javascript:` 等危险 scheme 在净化阶段没收，相对路径自动补全为绝对 URL（worker/src/index.ts:57）
 - 🖼️ **图片等待兜底** — PDF 渲染前等待网络空闲 + 逐张确认图片加载，CSDN 图床慢图不缺页（server/local-pdf.ts:111-117）
 - 🌗 **自动深浅双模式** — `prefers-color-scheme` 整套换色，含打印专属浅色皮（style.css:31-48）
@@ -105,14 +106,17 @@ csdn-to-pdf/
 ├── 🌐 index.html          # 双态骨架：顶栏双态 + home / workbench（左正文 · 右 PDF）
 ├── 📁 src/                # ─── 前端（Vite 构建）───
 │   ├── ⚛️ main.ts         # 双态状态机（home / workbench）+ 一步到位转换 + blob 页内预览 + 双引擎
+│   ├── 📐 code-block.ts   # 打印版代码块按逻辑行切块（长行折不断行结构，悬挂缩进）
 │   ├── 🎨 style.css       # 设计 token / 三状态样式 / 打印排版
 │   └── 🏷️ vite-env.d.ts   # Vite 类型声明
 ├── 📁 worker/             # ─── 后端（Cloudflare Worker）───
 │   ├── ⭐ src/index.ts    # 全部业务逻辑：抓取 + 净化管线 + scheme 白名单 + 路由
 │   └── 🏷️ tsconfig.json   # workers-types 配置
+├── 📁 tests/              # ─── 单元测试（node:test + tsx）───
+│   └── 🧪 code-block.test.ts  # 代码块行切分：实体/跨行 token/CRLF/tab 保真
 ├── ⚙️ vite.config.ts      # dev 时 /api 代理到 wrangler (8789)
 ├── ⚙️ wrangler.toml       # ASSETS 绑定 dist/，静态与 API 同 Worker
-└── 📦 package.json        # dev:fe / dev:api / build / preview / deploy / typecheck
+└── 📦 package.json        # dev:fe / dev:api / build / preview / deploy / test / typecheck
 ```
 
 
@@ -147,7 +151,8 @@ npm run dev:fe     # 终端 2：Vite dev → 页面 @ http://localhost:5173（/a
 **4️⃣ 类型检查 / 构建 / 部署**
 
 ```bash
-npm run typecheck    # 前端 + 后端双 tsconfig 校验
+npm run typecheck    # 前端 + 后端 + 测试三份 tsconfig 校验
+npm test             # 单元测试（代码块行切分：实体、跨行 token、CRLF、tab 保真）
 npm run pdf-server   # 本地 PDF 引擎（无头 Chromium，端口 8788）
 npm run preview      # 本地全真预览：一个端口同时服务页面与 API
 npm run deploy       # 构建 + 部署到 Cloudflare Workers
@@ -179,6 +184,7 @@ npm run deploy       # 构建 + 部署到 Cloudflare Workers
 - [x] 修复本地引擎探测失败被永久缓存、导致"重试"永远走不到本地引擎的缺陷
 - [x] 纸张口径统一为 US Letter，对齐参考版 ipynb-to-pdf（PRINT_CSS @page / 云端 / 本地引擎三处一致，本地引擎靠 preferCSSPageSize + @page 决定纸张）
 - [x] 本地引擎转换失败自动回退云端 + 60s TTL 探测 + 本地服务防护三件套（Origin/Host/Content-Type，学自 ipynb-to-pdf）
+- [x] 长代码块横向自适应：逻辑行切块 + 悬挂缩进 + `tab-size: 4`，修掉"代码块横向过长把 PDF 排版撑崩"（`src/code-block.ts`，17 项单测）
 - [ ] 导出 Markdown
 - [ ] 适配第二个站点（如掘金 / 博客园）
 
