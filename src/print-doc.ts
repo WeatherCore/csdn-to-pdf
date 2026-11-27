@@ -7,9 +7,11 @@
  * - 代码块/表格/图片防劈开，标题不孤悬页底
  * - 永远浅色（打印场景，不受系统深色模式影响）
  * - 代码块按逻辑行切块，长行折不断行结构（splitCodeBlockLines，见 code-block.ts）
+ * - 代码块用 highlight.js 自行上色，不依赖 CSDN 有没有给 token（code-highlight.ts）
  */
 
 import { splitCodeBlockLines } from './code-block';
+import { highlightCodeBlocks } from './code-highlight';
 
 function esc(s: string): string {
   return s.replace(/[&<>"']/g, (c) => ({
@@ -69,7 +71,9 @@ body {
   font-size: .85em; line-height: 1.55;
   white-space: pre-wrap; word-break: normal; overflow-wrap: break-word;
   tab-size: 4; -moz-tab-size: 4;
-  color: #1f2328;
+  /* 未上色文本的基色：与 .hljs 的 #333 一致，免得同一块代码里
+     有色的 token 和无色的标点呈现两种深浅（参考版就是这个口径） */
+  color: #333;
 }
 .article-print pre code { display: block; background: none; padding: 0; font-size: 1em; color: inherit; }
 /* 每个逻辑行一层 .cl：首行贴左，自动折出的续行缩进 2.2em */
@@ -92,36 +96,55 @@ body {
 /* ---------- 图片：不劈开、不超宽 ---------- */
 .article-print img { max-width: 100%; height: auto; break-inside: avoid; }
 
-/* ---------- 代码高亮：GitHub 风浅色（Prism token：CSDN 服务端自带 token/* 标记；hljs 兜底）
+/* ---------- 代码高亮：经典 Jupyter / CodeMirror 配色
+   取值对齐参考项目 ipynb-to-pdf（src/render.ts 的 PRINT_CSS「highlight.js：
+   经典 CodeMirror/Jupyter 配色」），那套 PDF 已验收过，纸上对比度与可读性都稳。
+
+   两套标记都要覆盖：
+   - .hljs-*  —— 本工具自己用 highlight.js 产出的标记（主力路径，CSDN 没给 token 时也能上色）
+   - .token.* —— CSDN 服务端自带 Prism 标记的文章，原样保留其标记并沿用同一套色
    与 style.css 阅读页配色严格一致（共识：两处同色） ---------- */
-.token.comment, .token.prolog, .token.cdata { color: #6a737d; font-style: italic; }
-.token.doctype, .token.punctuation { color: #1f2328; }
-.token.keyword, .token.selector-tag, .token.literal { color: #d73a49; }
-.token.string, .token.char, .token.regexp, .token.addition { color: #032f62; }
-.token.number, .token.boolean, .token.constant, .token.symbol { color: #005cc5; }
-.token.title, .token.name, .token.selector-id, .token.function { color: #6f42c1; }
-.token.attr-name, .token.attribute, .token.variable, .token.template-variable { color: #e36209; }
-.token.section, .token.type, .token.builtin { color: #22863a; }
-.token.operator, .token.entity, .token.url { color: #d73a49; }
-.token.macro.property, .token.directive-hash { color: #e36209; }
-.token.directive { color: #d73a49; }
-.token.tag { color: #22863a; }
-.token.deleted { color: #b31d28; }
+.hljs { color: #333; background: transparent; }
+.hljs-comment, .hljs-quote { color: #998; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-subst { color: #333; font-weight: 700; }
+.hljs-number, .hljs-literal, .hljs-variable, .hljs-template-variable,
+.hljs-tag .hljs-attr { color: #008080; }
+.hljs-string, .hljs-doctag { color: #d14; }
+.hljs-title, .hljs-section, .hljs-title.class_, .hljs-title.function_ { color: #900; font-weight: 700; }
+.hljs-type, .hljs-class .hljs-title { color: #458; font-weight: 700; }
+.hljs-attr, .hljs-attribute, .hljs-name { color: #008080; }
+.hljs-built_in, .hljs-builtin-name { color: #0086b3; }
+.hljs-meta { color: #999; }
+.hljs-deletion { color: #b71c1c; }
+.hljs-addition { color: #22863a; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+/* Prism 标记沿用同一套色相（见上：CSDN 自带 token 的文章走这条） */
+.token.comment, .token.prolog, .token.cdata { color: #998; font-style: italic; }
+.token.punctuation { color: #333; }
+.token.keyword, .token.selector-tag, .token.literal { color: #333; font-weight: 700; }
+.token.string, .token.char, .token.regexp { color: #d14; }
+.token.number, .token.boolean, .token.constant, .token.symbol { color: #008080; }
+.token.title, .token.function, .token.selector-id { color: #900; font-weight: 700; }
+.token.attr-name, .token.attribute, .token.variable, .token.template-variable { color: #008080; }
+.token.section, .token.type, .token.builtin { color: #458; font-weight: 700; }
+.token.operator, .token.entity, .token.url { color: #008080; }
+.token.macro.property, .token.directive-hash { color: #008080; }
+.token.directive { color: #333; font-weight: 700; }
+.token.tag { color: #008080; }
+.token.deleted { color: #b71c1c; }
+.token.addition { color: #22863a; }
 .token.italic { font-style: italic; }
 .token.bold { font-weight: 700; }
-.hljs-comment, .hljs-quote { color: #6a737d; font-style: italic; }
-.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #d73a49; }
-.hljs-string, .hljs-regexp, .hljs-addition { color: #032f62; }
-.hljs-number, .hljs-built_in, .hljs-symbol { color: #005cc5; }
-.hljs-title, .hljs-name, .hljs-selector-id { color: #6f42c1; }
-.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable { color: #e36209; }
-.hljs-section, .hljs-type { color: #22863a; }
 `;
 
 /** 导出/云端发送用的完整文档：与引擎 PDF 参数（Letter、2cm）严格一致 */
 export function buildPrintDocument(title: string, bodyHtml: string): string {
+  // 先补上 hljs 高亮标记，再按逻辑行切块：
+  // 顺序不能反——切行会把 token span 按行闭合重开，先切后高亮会把已有的 span 结构当文本
+  const highlighted = highlightCodeBlocks(bodyHtml);
   // 代码块按逻辑行切块：只有拿到行级元素，悬挂缩进才生效（见 code-block.ts）
-  const body = splitCodeBlockLines(bodyHtml);
+  const body = splitCodeBlockLines(highlighted);
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
