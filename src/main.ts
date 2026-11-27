@@ -1,6 +1,7 @@
 import './style.css';
 import '@phosphor-icons/web/regular';
 import { buildPrintDocument, sanitizeFilename } from './print-doc';
+import { highlightCodeBlocks } from './code-highlight';
 
 /* ============================================================
    CSDN → PDF · 分屏工作台
@@ -110,9 +111,11 @@ function setLeftView(view: 'skeleton' | 'empty' | 'error' | 'content'): void {
 
 function applyReader(title: string, bodyHtml: string, truncated: boolean): void {
   currentTitle = title;
-  currentBody = bodyHtml;
+  // 阅读页也走一遍高亮：屏幕上看到的彩色代码，就是 PDF 里将要印出来的那份
+  // （配色由 style.css / print-doc.ts 各声明一次，class 名同一套，保证两处同色）
+  currentBody = highlightCodeBlocks(bodyHtml);
   els.title.textContent = title;
-  els.body.innerHTML = bodyHtml;
+  els.body.innerHTML = currentBody;
   els.truncNote.hidden = !truncated;
   readerHasContent = true;
   setLeftView('content');
