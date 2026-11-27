@@ -603,37 +603,52 @@ button:focus-visible, input:focus-visible {
 #article-body ul, #article-body ol { padding-left: 1.8em; }
 #article-body li { margin: 0.3em 0; }
 
-/* 代码高亮（Prism token，CSDN 服务端自带 token/* 标记；hljs 为老文章兜底）
-   GitHub 风浅色固定配色，与 print-doc.ts PRINT_CSS 严格一致（共识：两处同色）。
+/* 代码高亮：经典 Jupyter / CodeMirror 配色
+   取值对齐参考项目 ipynb-to-pdf（render.ts 的 PRINT_CSS），与 print-doc.ts
+   的 PRINT_CSS 严格一致（共识：阅读页与 PDF 两处同色）。
+
+   两套标记都覆盖：
+   - .hljs-*  —— 本工具用 highlight.js 自行上色的结果（主力路径；CSDN 没给 token
+     的老文章也能上色，见 code-highlight.ts 顶部根因说明）
+   - .token.* —— CSDN 服务端自带 Prism 标记的文章，沿用同一套色相
    代码块本身固定浅底深字（深色 UI 下也是），否则浅色 token 在深底上不可读。 */
 #article-body pre {
   background: #f6f8fa;
   border: 1px solid #d0d7de;
-  color: #1f2328;
+  color: #333;
 }
-.token.comment, .token.prolog, .token.cdata { color: #6a737d; font-style: italic; }
-.token.doctype, .token.punctuation { color: #1f2328; }
-.token.keyword, .token.selector-tag, .token.literal { color: #d73a49; }
-.token.string, .token.char, .token.regexp, .token.addition { color: #032f62; }
-.token.number, .token.boolean, .token.constant, .token.symbol { color: #005cc5; }
-.token.title, .token.name, .token.selector-id, .token.function { color: #6f42c1; }
-.token.attr-name, .token.attribute, .token.variable, .token.template-variable { color: #e36209; }
-.token.section, .token.type, .token.builtin { color: #22863a; }
-.token.operator, .token.entity, .token.url { color: #d73a49; }
-.token.macro.property, .token.directive-hash { color: #e36209; }
-.token.directive { color: #d73a49; }
-.token.tag { color: #22863a; }
-.token.deleted { color: #b31d28; }
+.hljs { color: #333; background: transparent; }
+.hljs-comment, .hljs-quote { color: #998; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-subst { color: #333; font-weight: 700; }
+.hljs-number, .hljs-literal, .hljs-variable, .hljs-template-variable,
+.hljs-tag .hljs-attr { color: #008080; }
+.hljs-string, .hljs-doctag { color: #d14; }
+.hljs-title, .hljs-section, .hljs-title.class_, .hljs-title.function_ { color: #900; font-weight: 700; }
+.hljs-type, .hljs-class .hljs-title { color: #458; font-weight: 700; }
+.hljs-attr, .hljs-attribute, .hljs-name { color: #008080; }
+.hljs-built_in, .hljs-builtin-name { color: #0086b3; }
+.hljs-meta { color: #999; }
+.hljs-deletion { color: #b71c1c; }
+.hljs-addition { color: #22863a; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
+/* Prism 标记沿用同一套色相（CSDN 自带 token 的文章走这条） */
+.token.comment, .token.prolog, .token.cdata { color: #998; font-style: italic; }
+.token.punctuation { color: #333; }
+.token.keyword, .token.selector-tag, .token.literal { color: #333; font-weight: 700; }
+.token.string, .token.char, .token.regexp { color: #d14; }
+.token.number, .token.boolean, .token.constant, .token.symbol { color: #008080; }
+.token.title, .token.function, .token.selector-id { color: #900; font-weight: 700; }
+.token.attr-name, .token.attribute, .token.variable, .token.template-variable { color: #008080; }
+.token.section, .token.type, .token.builtin { color: #458; font-weight: 700; }
+.token.operator, .token.entity, .token.url { color: #008080; }
+.token.macro.property, .token.directive-hash { color: #008080; }
+.token.directive { color: #333; font-weight: 700; }
+.token.tag { color: #008080; }
+.token.deleted { color: #b71c1c; }
+.token.addition { color: #22863a; }
 .token.italic { font-style: italic; }
 .token.bold { font-weight: 700; }
-/* hljs 兜底（与上面同一套 GitHub 色相） */
-.hljs-comment, .hljs-quote { color: #6a737d; font-style: italic; }
-.hljs-keyword, .hljs-selector-tag, .hljs-literal { color: #d73a49; }
-.hljs-string, .hljs-regexp, .hljs-addition { color: #032f62; }
-.hljs-number, .hljs-built_in, .hljs-symbol { color: #005cc5; }
-.hljs-title, .hljs-name, .hljs-selector-id { color: #6f42c1; }
-.hljs-attr, .hljs-attribute, .hljs-variable, .hljs-template-variable { color: #e36209; }
-.hljs-section, .hljs-type { color: #22863a; }
 
 /* ============ 打印排版（工具界面全隐，只留正文） ============ */
 @page {
